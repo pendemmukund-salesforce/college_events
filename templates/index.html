@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>College Event Registration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- top header -->
+    <div class="header">
+        <h1>College Event Registration</h1>
+        <p>Register for upcoming college events easily</p>
+    </div>
+
+    <div class="container">
+
+        <!-- search bar -->
+        <div class="search-box">
+            <form action="/search" method="GET">
+                <input type="text" name="keyword" placeholder="Search for an event...">
+                <button type="submit">Search</button>
+                <a href="/">Show All</a>
+            </form>
+        </div>
+
+        <!-- add new event form -->
+        <div class="form-box">
+            <h2>Add New Event</h2>
+            <form action="/add_event" method="POST">
+
+                <label>Event Name</label>
+                <input type="text" name="event_name" placeholder="e.g. Tech Fest 2025" required>
+
+                <label>Date</label>
+                <input type="date" name="event_date" required>
+
+                <label>Venue</label>
+                <input type="text" name="venue" placeholder="e.g. Auditorium, Block A" required>
+
+                <label>Description</label>
+                <input type="text" name="description" placeholder="e.g. Annual technical festival">
+
+                <button type="submit">Add Event</button>
+
+            </form>
+        </div>
+
+        <!-- student registration form -->
+        <div class="form-box">
+            <h2>Register for an Event</h2>
+            <form action="/register" method="POST">
+
+                <label>Your Name</label>
+                <input type="text" name="student_name" placeholder="e.g. Ravi Kumar" required>
+
+                <label>Your Email</label>
+                <input type="text" name="student_email" placeholder="e.g. ravi@gmail.com" required>
+
+                <label>Select Event</label>
+                <select name="event_id" required>
+                    <option value="">-- Select an Event --</option>
+                    <!-- loop through all events from database -->
+                    {% for event in events %}
+                        <option value="{{ event.id }}">{{ event.event_name }} - {{ event.venue }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Register</button>
+
+            </form>
+        </div>
+
+        <!-- all events table -->
+        <div class="table-box">
+            <h2>All Events</h2>
+
+            {% if events|length == 0 %}
+                <p class="no-items">No events found.</p>
+            {% else %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Event Name</th>
+                            <th>Date</th>
+                            <th>Venue</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr>
+                            <td>{{ event.id }}</td>
+                            <td>{{ event.event_name }}</td>
+                            <td>{{ event.event_date }}</td>
+                            <td>{{ event.venue }}</td>
+                            <td>{{ event.description }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+
+        <!-- all registrations table -->
+        <div class="table-box" style="margin-top: 20px;">
+            <h2>All Registrations</h2>
+
+            {% if registrations|length == 0 %}
+                <p class="no-items">No registrations yet.</p>
+            {% else %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Event</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                        <tr>
+                            <td>{{ reg.id }}</td>
+                            <td>{{ reg.student_name }}</td>
+                            <td>{{ reg.student_email }}</td>
+                            <td>{{ reg.event_name }}</td>
+                            <td>
+                                <a href="/cancel/{{ reg.id }}" class="cancel-btn">Cancel</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>
